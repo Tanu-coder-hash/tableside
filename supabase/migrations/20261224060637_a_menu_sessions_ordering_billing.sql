@@ -9,7 +9,7 @@ create table if not exists tables (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references restaurants(id) on delete cascade,
   label text not null,
-  qr_token text unique not null default encode(gen_random_bytes(12), 'hex')
+  qr_token text unique not null default substr(replace(gen_random_uuid()::text, '-', ''), 1, 24)
 );
 
 create table if not exists table_sessions (
