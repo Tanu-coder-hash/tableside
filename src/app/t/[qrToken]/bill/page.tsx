@@ -10,6 +10,7 @@ import {
   Square,
   Receipt,
   CheckCircle2,
+  CreditCard,
 } from 'lucide-react';
 import { joinTableSession } from '@/modules/menu/api';
 import {
@@ -20,6 +21,32 @@ import {
 
 type SplitMode = 'equal' | 'item';
 const TIP_OPTIONS = [0, 5, 10, 15];
+
+interface RazorpayResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function GuestBillPage({
   params,
@@ -40,6 +67,8 @@ export default function GuestBillPage({
 
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
 
   const loadBill = useCallback(async (sessId: string) => {
     try {
@@ -116,8 +145,78 @@ export default function GuestBillPage({
     }
   };
 
+  const handlePayOnline = async () => {
+    if (!sessionId || yourTotalPaise < 100) {
+      setError('Select at least ₹1.00 to pay online.');
+      return;
+    }
+
+    setPaying(true);
+    setError(null);
+    setPaymentSuccess(null);
+
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Failed to load Razorpay Checkout SDK.');
+      }
+
+      const orderRes = await fetch('/api/razorpay/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amountPaise: yourTotalPaise,
+          receipt: `ts_${sessionId.slice(0, 8)}_${Date.now()}`,
+        }),
+      });
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) {
+        throw new Error(orderData.error || 'Could not create payment order');
+      }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: 'TableSide Demo',
+        description: `Table ${qrToken} bill payment`,
+        order_id: orderData.orderId,
+        theme: { color: '#059669' },
+        handler: async (response: RazorpayResponse) => {
+          const verifyRes = await fetch('/api/razorpay/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...response,
+              sessionId,
+              amountPaise: yourTotalPaise,
+              tipPaise,
+            }),
+          });
+          const verifyData = await verifyRes.json();
+          if (!verifyRes.ok) {
+            setError(verifyData.error || 'Payment verification failed');
+          } else {
+            setPaymentSuccess(`Payment verified! ID: ${verifyData.paymentId}`);
+          }
+          setPaying(false);
+        },
+        modal: {
+          ondismiss: () => setPaying(false),
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Payment failed');
+      setPaying(false);
+    }
+  };
+
   return (
-    <main className="min-h-screen bg-neutral-50 pb-28">
+    <main className="min-h-screen bg-neutral-50 pb-32">
       <header className="sticky top-0 z-10 bg-white border-b border-neutral-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href={`/t/${qrToken}`} className="p-1.5 rounded-lg hover:bg-neutral-100">
@@ -139,6 +238,13 @@ export default function GuestBillPage({
       </header>
 
       <div className="max-w-xl mx-auto p-4 space-y-4">
+        {paymentSuccess && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2 text-sm text-emerald-800">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{paymentSuccess}</span>
+          </div>
+        )}
+
         {waiterMessage && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2 text-sm text-emerald-800">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -290,20 +396,30 @@ export default function GuestBillPage({
 
       {items.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 bg-white border-t border-neutral-200 p-4 shadow-lg">
-          <div className="max-w-xl mx-auto flex items-center justify-between gap-4">
-            <div className="text-sm">
+          <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+            <div className="text-sm shrink-0">
               <p className="text-neutral-500">Total to pay</p>
               <p className="text-lg font-bold text-neutral-900">
                 ₹{(yourTotalPaise / 100).toFixed(2)}
               </p>
             </div>
-            <button
-              onClick={() => handleCallWaiter('Requesting bill / cash payment')}
-              disabled={callingWaiter}
-              className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 disabled:opacity-50"
-            >
-              Pay Cash / Request Bill
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleCallWaiter('Requesting bill / cash payment')}
+                disabled={callingWaiter || paying}
+                className="px-4 py-2.5 rounded-xl border border-neutral-300 text-neutral-800 font-semibold text-sm hover:bg-neutral-50 disabled:opacity-50"
+              >
+                Cash
+              </button>
+              <button
+                onClick={handlePayOnline}
+                disabled={paying}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <CreditCard className="w-4 h-4" />
+                {paying ? 'Opening...' : 'Pay Online'}
+              </button>
+            </div>
           </div>
         </div>
       )}
