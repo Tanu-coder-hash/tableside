@@ -1,4 +1,5 @@
-'use client';
+﻿'use client';
+
 
 import { useEffect, useState, useCallback, use } from 'react';
 import { Flame, ShoppingCart, Clock, Tag, Plus, Minus, CheckCircle2 } from 'lucide-react';
@@ -152,7 +153,7 @@ export default function GuestTablePage({
             <div className="text-sm">
               <p className="font-semibold text-emerald-900">Order placed!</p>
               <p className="text-emerald-700">
-                Order ID: {lastOrder.id.slice(0, 8)} • ₹{(lastOrder.total / 100).toFixed(2)}
+                Order ID: {lastOrder.id.slice(0, 8)} â€¢ â‚¹{(lastOrder.total / 100).toFixed(2)}
               </p>
             </div>
           </div>
@@ -186,7 +187,7 @@ export default function GuestTablePage({
                   )}
                 </div>
                 <span className="font-semibold text-neutral-900 shrink-0">
-                  ₹{(item.price_paise / 100).toFixed(0)}
+                  â‚¹{(item.price_paise / 100).toFixed(0)}
                 </span>
               </div>
 
@@ -253,7 +254,7 @@ export default function GuestTablePage({
                 <p className="font-semibold text-neutral-900">
                   {cartCount} {cartCount === 1 ? 'item' : 'items'}
                 </p>
-                <p className="text-neutral-600">₹{(cartTotalPaise / 100).toFixed(2)}</p>
+                <p className="text-neutral-600">â‚¹{(cartTotalPaise / 100).toFixed(2)}</p>
               </div>
             </div>
             <button
@@ -269,3 +270,4 @@ export default function GuestTablePage({
     </main>
   );
 }
+

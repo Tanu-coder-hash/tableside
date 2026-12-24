@@ -38,10 +38,16 @@ export async function fetchSessionBillItems(sessionId: string): Promise<BillItem
 
 export async function callWaiter(sessionId: string, reason: string) {
   const supabase = createClient();
-  const { data, error } = await supabase.rpc('call_waiter', {
-    p_session_id: sessionId,
-    p_reason: reason,
-  });
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message: string } | null }>)(
+    'call_waiter',
+    {
+      p_session_id: sessionId,
+      p_reason: reason,
+    }
+  );
   if (error) throw error;
   return data;
 }

@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { useEffect, useState, useCallback, use } from 'react';
+import { useEffect, useState, useCallback, Suspense } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -48,12 +49,9 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
-export default function GuestBillPage({
-  params,
-}: {
-  params: Promise<{ qrToken: string }>;
-}) {
-  const { qrToken } = use(params);
+function GuestBillContent() {
+  const params = useParams<{ qrToken: string }>();
+  const qrToken = params.qrToken;
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [items, setItems] = useState<BillItem[]>([]);
@@ -426,3 +424,12 @@ export default function GuestBillPage({
     </main>
   );
 }
+
+export default function GuestBillPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-neutral-50 flex items-center justify-center text-neutral-500">Loading bill...</div>}>
+      <GuestBillContent />
+    </Suspense>
+  );
+}
+

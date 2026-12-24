@@ -1,4 +1,5 @@
-'use client';
+﻿'use client';
+
 
 import { useEffect, useState, useCallback, use } from 'react';
 import Link from 'next/link';
@@ -227,12 +228,12 @@ export default function GuestBillPage({
                           {item.menu_items?.name ?? 'Menu Item'}
                         </p>
                         <p className="text-xs text-neutral-500">
-                          {item.quantity} × ₹{(item.unit_price_paise / 100).toFixed(0)}
+                          {item.quantity} Ã— â‚¹{(item.unit_price_paise / 100).toFixed(0)}
                         </p>
                       </div>
                     </div>
                     <span className="text-sm font-semibold text-neutral-900">
-                      ₹{(lineTotal / 100).toFixed(2)}
+                      â‚¹{(lineTotal / 100).toFixed(2)}
                     </span>
                   </div>
                 );
@@ -263,19 +264,19 @@ export default function GuestBillPage({
             <div className="bg-white border border-neutral-200 rounded-xl p-4 space-y-2 text-sm">
               <div className="flex justify-between text-neutral-600">
                 <span>Table subtotal</span>
-                <span>₹{(fullSubtotalPaise / 100).toFixed(2)}</span>
+                <span>â‚¹{(fullSubtotalPaise / 100).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-neutral-600">
                 <span>Your share ({splitMode === 'equal' ? `1/${guestCount}` : 'selected'})</span>
-                <span>₹{(yourSubtotalPaise / 100).toFixed(2)}</span>
+                <span>â‚¹{(yourSubtotalPaise / 100).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-neutral-600">
                 <span>Tip ({tipPercent}%)</span>
-                <span>₹{(tipPaise / 100).toFixed(2)}</span>
+                <span>â‚¹{(tipPaise / 100).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-base font-bold text-neutral-900 pt-2 border-t border-neutral-200">
                 <span>You pay</span>
-                <span>₹{(yourTotalPaise / 100).toFixed(2)}</span>
+                <span>â‚¹{(yourTotalPaise / 100).toFixed(2)}</span>
               </div>
             </div>
           </>
@@ -288,7 +289,7 @@ export default function GuestBillPage({
             <div className="text-sm">
               <p className="text-neutral-500">Total to pay</p>
               <p className="text-lg font-bold text-neutral-900">
-                ₹{(yourTotalPaise / 100).toFixed(2)}
+                â‚¹{(yourTotalPaise / 100).toFixed(2)}
               </p>
             </div>
             <button
@@ -304,3 +305,4 @@ export default function GuestBillPage({
     </main>
   );
 }
+

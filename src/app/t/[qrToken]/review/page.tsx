@@ -1,5 +1,6 @@
 ﻿'use client';
 
+
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Star, CheckCircle2 } from 'lucide-react';
@@ -163,3 +164,5 @@ export default function GuestReviewPage({
     </main>
   );
 }
+
+
