@@ -1,26 +1,70 @@
-@import "tailwindcss";
-
+@import 'tailwindcss';
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-geist-sans: 'DM Sans Variable';
+  --font-geist-mono: ui-monospace;
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --green: #153f31;
+  --gold: #ffcd78;
+  --copper: #ac4b23;
+  --paper: #fbf9f3;
+  --stroke: #e5e1d7;
+  --muted: #706f65;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+body {
+  margin: 0;
+  background: var(--paper);
+  color: #182e24;
+  font:
+    15px/1.45 'DM Sans Variable',
+    system-ui,
+    sans-serif;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #c6782b;
+  outline-offset: 3px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.food-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url(/menu.png) 0 0 /400% 400%;
+  flex-shrink: 0;
+}
+.empty-photo {
+  display: grid;
+  place-items: center;
+  color: #956535;
+  background: #f3ecdb;
 }

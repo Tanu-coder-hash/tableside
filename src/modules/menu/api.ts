@@ -17,22 +17,32 @@ export interface MenuItem {
 export async function joinTableSession(qrToken: string, displayName = 'Guest') {
   const supabase = createClient();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  const { data } = await supabase.auth.getSession();
+  let userId = data.session?.user.id;
 
-  if (!session) {
-    const { error: authErr } = await supabase.auth.signInAnonymously();
+  if (!userId) {
+    const { data: guest, error: authErr } = await supabase.auth.signInAnonymously();
     if (authErr) throw authErr;
+    userId = guest.user?.id;
   }
 
-  const { data, error } = await supabase.rpc('join_table', {
+  if (!userId) throw Error('Guest sign-in required');
+  const { data: joined, error } = await supabase.rpc('join_table', {
     p_qr_token: qrToken,
     p_display_name: displayName,
   });
 
   if (error) throw error;
-  return data as { session_id: string; restaurant_id: string; table_id: string };
+  return {
+    userId,
+    ...(joined as {
+      session_id: string;
+      restaurant_id: string;
+      table_id: string;
+      name: string;
+      label: string;
+    }),
+  };
 }
 
 export async function fetchMenu(restaurantId: string): Promise<MenuItem[]> {
